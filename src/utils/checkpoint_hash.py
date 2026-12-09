@@ -15,10 +15,14 @@ def sha256_file(path: Path, chunk_size: int = 8192) -> str:
 
 
 def sha256_dir(directory: Path, pattern: str = "*.pt") -> dict[str, str]:
-    """Return {relative_path: sha256} for all matching files in directory."""
+    """Return {relative_path: sha256} for all matching files in directory.
+
+    Keys use POSIX separators so a manifest produced on Windows matches one
+    produced on Linux/macOS.
+    """
     results = {}
     for p in sorted(directory.rglob(pattern)):
-        results[str(p.relative_to(directory))] = sha256_file(p)
+        results[p.relative_to(directory).as_posix()] = sha256_file(p)
     return results
 
 
